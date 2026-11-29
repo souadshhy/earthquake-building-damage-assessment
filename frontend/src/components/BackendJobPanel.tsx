@@ -1,6 +1,5 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import {
-  ApiError,
   HealthResponse,
   JobStatusResponse,
   PreparedPair,
@@ -15,58 +14,84 @@ import {
 import { AssessmentResult } from "../types/assessment";
 
 export type DataSourceMode = "fixture" | "live";
+export type ResultFetchState = "idle" | "loading" | "loaded" | "error";
 
 interface BackendJobPanelProps {
   mode: DataSourceMode;
   onModeChange: (mode: DataSourceMode) => void;
-  activeAssessment: AssessmentResult;
+  activeAssessment: AssessmentResult | null;
+  visibleCount: number;
   onLiveResultLoaded: (result: AssessmentResult) => void;
 }
 
-const DEFAULT_PAIRS: PreparedPair[] = [
-  {
-    pair_id: "haiti-2010-port-au-prince-01",
-    label: "Haiti 2010 — Port-au-Prince Sector 01 (Prepared Pair)",
-  },
-];
+function isAbortError(err: unknown): boolean {
+  return err instanceof DOMException && err.name === "AbortError";
+}
 
 export default function BackendJobPanel({
   mode,
   onModeChange,
   activeAssessment,
+  visibleCount,
   onLiveResultLoaded,
 }: BackendJobPanelProps) {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState<string | null>(null);
-  const [pairs, setPairs] = useState<PreparedPair[]>(DEFAULT_PAIRS);
-  const [selectedPairId, setSelectedPairId] = useState<string>(
-    DEFAULT_PAIRS[0].pair_id
-  );
+  const [pairs, setPairs] = useState<PreparedPair[]>([]);
+  const [pairsError, setPairsError] = useState<string | null>(null);
+  const [pairsLoading, setPairsLoading] = useState(false);
+  const [selectedPairId, setSelectedPairId] = useState<string>("");
   const [submissionTab, setSubmissionTab] = useState<"prepared" | "upload">(
     "prepared"
   );
   const [beforeFile, setBeforeFile] = useState<File | null>(null);
   const [afterFile, setAfterFile] = useState<File | null>(null);
-  const [customPairLabel, setCustomPairLabel] = useState<string>("");
 
   const [activeJob, setActiveJob] = useState<JobStatusResponse | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [jobError, setJobError] = useState<string | null>(null);
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
 
-  // Check backend health & prepared pairs whenever switching to live mode
+  // Separate result-retrieval state from backend job status
+  const [resultTargetJobId, setResultTargetJobId] = useState<string | null>(
+    null
+  );
+  const [resultFetchState, setResultFetchState] =
+    useState<ResultFetchState>("idle");
+  const [resultError, setResultError] = useState<string | null>(null);
+  const [resultRetryNonce, setResultRetryNonce] = useState(0);
+
+  const modeRef = useRef<DataSourceMode>(mode);
+  modeRef.current = mode;
+
+  const generationRef = useRef(0);
+  const onLiveResultLoadedRef = useRef(onLiveResultLoaded);
+  onLiveResultLoadedRef.current = onLiveResultLoaded;
+
+  const invalidateInFlightWork = useCallback(() => {
+    generationRef.current += 1;
+  }, []);
+
+  // Load health & prepared pair registry when in live mode
   useEffect(() => {
-    if (mode !== "live") return;
+    if (mode !== "live") {
+      invalidateInFlightWork();
+      setSubmitting(false);
+      return;
+    }
+
+    const controller = new AbortController();
     let cancelled = false;
 
     async function loadBackendMeta() {
+      setPairsLoading(true);
       try {
-        const h = await fetchHealth();
+        const h = await fetchHealth(controller.signal);
         if (!cancelled) {
           setHealth(h);
           setHealthError(null);
         }
       } catch (err) {
-        if (!cancelled) {
+        if (!cancelled && !isAbortError(err)) {
           setHealth(null);
           setHealthError(
             err instanceof Error
@@ -77,98 +102,254 @@ export default function BackendJobPanel({
       }
 
       try {
-        const remotePairs = await fetchPreparedPairs();
-        if (!cancelled && remotePairs.length > 0) {
-          setPairs(remotePairs);
-          setSelectedPairId(remotePairs[0].pair_id);
+        const registry = await fetchPreparedPairs(controller.signal);
+        if (!cancelled) {
+          setPairs(registry.pairs);
+          setPairsError(null);
+          setSelectedPairId((prev) =>
+            registry.pairs.some((p) => p.pair_id === prev)
+              ? prev
+              : (registry.pairs[0]?.pair_id ?? "")
+          );
         }
-      } catch {
-        // Keep fallback prepared pair list if /pairs is not implemented yet
+      } catch (err) {
+        if (!cancelled && !isAbortError(err)) {
+          setPairs([]);
+          setSelectedPairId("");
+          setPairsError(
+            err instanceof Error
+              ? err.message
+              : "Failed to load prepared pairs from registry."
+          );
+        }
+      } finally {
+        if (!cancelled) setPairsLoading(false);
       }
     }
 
     loadBackendMeta();
     return () => {
       cancelled = true;
+      controller.abort();
     };
-  }, [mode]);
+  }, [mode, invalidateInFlightWork]);
 
-  // Poll queued/running jobs every 2 seconds until completed or failed
+  // Serial polling loop while activeJob is queued or running
+  const activeJobId = activeJob?.job_id ?? null;
+  const activeJobStatus = activeJob?.status ?? null;
+
   useEffect(() => {
     if (
       mode !== "live" ||
-      !activeJob ||
-      (activeJob.status !== "queued" && activeJob.status !== "running")
+      !activeJobId ||
+      (activeJobStatus !== "queued" && activeJobStatus !== "running")
     ) {
       return;
     }
 
-    const timer = window.setInterval(async () => {
+    const gen = generationRef.current;
+    const controller = new AbortController();
+    let cancelled = false;
+    let timeoutId: number | null = null;
+
+    async function pollOnce() {
+      if (cancelled || generationRef.current !== gen || modeRef.current !== "live") {
+        return;
+      }
+
       try {
-        const statusRes = await fetchJobStatus(activeJob.job_id);
+        const statusRes = await fetchJobStatus(activeJobId!, controller.signal);
+        if (
+          cancelled ||
+          generationRef.current !== gen ||
+          modeRef.current !== "live"
+        ) {
+          return;
+        }
+
         setActiveJob(statusRes);
+        setSubmissionError(null);
 
         if (statusRes.status === "completed") {
-          const result = await fetchJobResult(statusRes.job_id);
-          onLiveResultLoaded(result);
-        } else if (statusRes.status === "failed") {
-          setJobError(statusRes.error || "Inference job failed on backend.");
+          setResultTargetJobId(statusRes.job_id);
+          setResultFetchState("loading");
+          setResultError(null);
+          return;
         }
-      } catch (err) {
-        setJobError(
-          err instanceof Error ? err.message : "Error polling job status."
-        );
-      }
-    }, 2000);
 
-    return () => window.clearInterval(timer);
-  }, [mode, activeJob, onLiveResultLoaded]);
+        if (statusRes.status === "failed") {
+          setSubmissionError(
+            statusRes.error || "Inference job failed on backend."
+          );
+          return;
+        }
+
+        timeoutId = window.setTimeout(pollOnce, 2000);
+      } catch (err) {
+        if (
+          cancelled ||
+          isAbortError(err) ||
+          generationRef.current !== gen ||
+          modeRef.current !== "live"
+        ) {
+          return;
+        }
+        setSubmissionError(
+          `${err instanceof Error ? err.message : "Error polling job status."} Retrying job status automatically...`
+        );
+        timeoutId = window.setTimeout(pollOnce, 2000);
+      }
+    }
+
+    timeoutId = window.setTimeout(pollOnce, 2000);
+
+    return () => {
+      cancelled = true;
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [mode, activeJobId, activeJobStatus]);
+
+  // Single unified result-retrieval path for both polled & immediate completions + retries
+  useEffect(() => {
+    if (
+      mode !== "live" ||
+      !resultTargetJobId ||
+      resultFetchState !== "loading"
+    ) {
+      return;
+    }
+
+    const targetJobId = resultTargetJobId;
+    const gen = generationRef.current;
+    const controller = new AbortController();
+    let cancelled = false;
+
+    async function retrieveResult() {
+      try {
+        const result = await fetchJobResult(targetJobId, controller.signal);
+        if (
+          cancelled ||
+          generationRef.current !== gen ||
+          modeRef.current !== "live"
+        ) {
+          return;
+        }
+
+        if (result.job_id !== targetJobId) {
+          setResultFetchState("error");
+          setResultError(
+            `Result job mismatch: expected ${targetJobId}, got ${result.job_id}.`
+          );
+          return;
+        }
+
+        setResultError(null);
+        setResultFetchState("loaded");
+        onLiveResultLoadedRef.current(result);
+      } catch (err) {
+        if (
+          cancelled ||
+          isAbortError(err) ||
+          generationRef.current !== gen ||
+          modeRef.current !== "live"
+        ) {
+          return;
+        }
+        const detail =
+          err instanceof Error ? err.message : "Failed to fetch job buildings.";
+        setResultFetchState("error");
+        setResultError(detail);
+      }
+    }
+
+    retrieveResult();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [mode, resultTargetJobId, resultFetchState, resultRetryNonce]);
+
+  const isPolling =
+    activeJob?.status === "queued" || activeJob?.status === "running";
+  const isResultLoading = resultFetchState === "loading";
+  const isBusy = submitting || isPolling || isResultLoading;
+  const inferenceReady = Boolean(health?.inference_ready);
+
+  const canSubmitPrepared =
+    inferenceReady && !isBusy && Boolean(selectedPairId);
+  const canSubmitUpload =
+    inferenceReady && !isBusy && Boolean(beforeFile && afterFile);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    setJobError(null);
+    if (!inferenceReady || isBusy) return;
+
+    invalidateInFlightWork();
+    const gen = generationRef.current;
+
+    setSubmissionError(null);
+    setResultError(null);
+    setResultTargetJobId(null);
+    setResultFetchState("idle");
     setSubmitting(true);
 
     try {
       let job: JobStatusResponse;
       if (submissionTab === "prepared") {
+        if (!selectedPairId) {
+          setSubmissionError("No valid prepared pair selected.");
+          setSubmitting(false);
+          return;
+        }
         job = await submitPreparedPairJob(selectedPairId);
       } else {
         if (!beforeFile || !afterFile) {
-          setJobError("Please select both a Before and After GeoTIFF file.");
+          setSubmissionError("Please select both a Before and After GeoTIFF file.");
           setSubmitting(false);
           return;
         }
         job = await submitUploadJob({
           beforeFile,
           afterFile,
-          pairLabel: customPairLabel,
         });
+      }
+
+      if (generationRef.current !== gen || modeRef.current !== "live") {
+        return;
       }
 
       setActiveJob(job);
       if (job.status === "completed") {
-        const result = await fetchJobResult(job.job_id);
-        onLiveResultLoaded(result);
+        setResultTargetJobId(job.job_id);
+        setResultFetchState("loading");
       } else if (job.status === "failed") {
-        setJobError(job.error || "Job failed immediately.");
+        setSubmissionError(job.error || "Job failed immediately.");
       }
     } catch (err) {
-      if (err instanceof ApiError && err.status === 404) {
-        setJobError(
-          "Backend job endpoint (POST /jobs) is not implemented yet on the FastAPI server."
-        );
-      } else {
-        setJobError(
+      if (generationRef.current === gen && modeRef.current === "live") {
+        setSubmissionError(
           err instanceof Error ? err.message : "Failed to submit assessment job."
         );
       }
     } finally {
-      setSubmitting(false);
+      if (generationRef.current === gen) {
+        setSubmitting(false);
+      }
     }
   }
 
+  function handleRetryResultLoad() {
+    if (!resultTargetJobId || isResultLoading) return;
+    invalidateInFlightWork();
+    setResultError(null);
+    setResultFetchState("loading");
+    setResultRetryNonce((n) => n + 1);
+  }
+
   function handleFixtureExport(format: "geojson" | "csv") {
+    if (!activeAssessment) return;
     let content = "";
     let mime = "application/json";
     if (format === "geojson") {
@@ -211,8 +392,12 @@ export default function BackendJobPanel({
     URL.revokeObjectURL(url);
   }
 
-  const isPolling =
-    activeJob?.status === "queued" || activeJob?.status === "running";
+  const jobTotalCount = activeAssessment?.counts.total ?? 0;
+  const showingPreviousAssessment =
+    mode === "live" &&
+    Boolean(activeAssessment) &&
+    Boolean(resultTargetJobId) &&
+    activeAssessment?.job_id !== resultTargetJobId;
 
   return (
     <section className="backend-panel" aria-label="Data source and exports">
@@ -235,41 +420,61 @@ export default function BackendJobPanel({
         </div>
 
         <div className="export-group">
-          <span className="muted-small">Export Report:</span>
-          {activeAssessment.is_fixture ? (
+          {activeAssessment ? (
             <>
-              <button
-                type="button"
-                className="export-btn"
-                onClick={() => handleFixtureExport("geojson")}
-              >
-                GeoJSON
-              </button>
-              <button
-                type="button"
-                className="export-btn"
-                onClick={() => handleFixtureExport("csv")}
-              >
-                CSV
-              </button>
+              <span className="muted-small">
+                Download whole job{" "}
+                {showingPreviousAssessment ? (
+                  <>
+                    (previous result <code>{activeAssessment.job_id}</code>:{" "}
+                    {jobTotalCount} total &middot; {visibleCount} visible):
+                  </>
+                ) : (
+                  <>
+                    ({jobTotalCount} total &middot; {visibleCount} visible):
+                  </>
+                )}
+              </span>
+              {activeAssessment.is_fixture ? (
+                <>
+                  <button
+                    type="button"
+                    className="export-btn"
+                    onClick={() => handleFixtureExport("geojson")}
+                  >
+                    GeoJSON
+                  </button>
+                  <button
+                    type="button"
+                    className="export-btn"
+                    onClick={() => handleFixtureExport("csv")}
+                  >
+                    CSV
+                  </button>
+                </>
+              ) : (
+                <>
+                  <a
+                    className="export-btn"
+                    href={getExportUrl(activeAssessment.job_id, "geojson")}
+                    download
+                  >
+                    GeoJSON
+                  </a>
+                  <a
+                    className="export-btn"
+                    href={getExportUrl(activeAssessment.job_id, "csv")}
+                    download
+                  >
+                    CSV
+                  </a>
+                </>
+              )}
             </>
           ) : (
-            <>
-              <a
-                className="export-btn"
-                href={getExportUrl(activeAssessment.job_id, "geojson")}
-                download
-              >
-                GeoJSON
-              </a>
-              <a
-                className="export-btn"
-                href={getExportUrl(activeAssessment.job_id, "csv")}
-                download
-              >
-                CSV
-              </a>
-            </>
+            <span className="muted-small">
+              Download whole job: unavailable until a live job completes
+            </span>
           )}
         </div>
       </div>
@@ -278,9 +483,16 @@ export default function BackendJobPanel({
         <div className="live-controls">
           <div className="health-strip">
             {health ? (
-              <span className="status-pill status-ok">
+              <span
+                className={`status-pill ${
+                  health.inference_ready ? "status-ok" : "status-err"
+                }`}
+              >
                 API Connected &middot; Inference Ready:{" "}
-                <strong>{health.inference_ready ? "Yes" : "No (Starter)"}</strong>
+                <strong>{health.inference_ready ? "Yes" : "No"}</strong>
+                {!health.inference_ready && health.inference_reason
+                  ? ` — ${health.inference_reason}`
+                  : ""}
               </span>
             ) : (
               <span className="status-pill status-err">
@@ -323,27 +535,42 @@ export default function BackendJobPanel({
 
             {submissionTab === "prepared" ? (
               <div className="job-form-row">
-                <select
-                  value={selectedPairId}
-                  onChange={(e) => setSelectedPairId(e.target.value)}
-                  disabled={submitting || isPolling}
-                >
-                  {pairs.map((p) => (
-                    <option key={p.pair_id} value={p.pair_id}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
+                {pairsError ? (
+                  <span className="job-error" role="alert">
+                    Registry error: {pairsError}
+                  </span>
+                ) : pairsLoading ? (
+                  <span className="muted-small">Loading prepared pairs...</span>
+                ) : pairs.length === 0 ? (
+                  <span className="muted-small">
+                    No valid prepared pairs registered on backend.
+                  </span>
+                ) : (
+                  <select
+                    value={selectedPairId}
+                    onChange={(e) => setSelectedPairId(e.target.value)}
+                    disabled={isBusy}
+                  >
+                    {pairs.map((p) => (
+                      <option key={p.pair_id} value={p.pair_id}>
+                        {p.label ?? p.pair_id}
+                        {p.width && p.height ? ` (${p.width}×${p.height})` : ""}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <button
                   type="submit"
                   className="primary-btn"
-                  disabled={submitting || isPolling}
+                  disabled={!canSubmitPrepared}
                 >
                   {submitting
                     ? "Submitting..."
                     : isPolling
                       ? "Running Inference..."
-                      : "Run Assessment"}
+                      : isResultLoading
+                        ? "Loading Results..."
+                        : "Run Assessment"}
                 </button>
               </div>
             ) : (
@@ -354,7 +581,7 @@ export default function BackendJobPanel({
                     type="file"
                     accept=".tif,.tiff"
                     onChange={(e) => setBeforeFile(e.target.files?.[0] ?? null)}
-                    disabled={submitting || isPolling}
+                    disabled={isBusy}
                   />
                 </label>
                 <label className="file-input-label">
@@ -363,30 +590,68 @@ export default function BackendJobPanel({
                     type="file"
                     accept=".tif,.tiff"
                     onChange={(e) => setAfterFile(e.target.files?.[0] ?? null)}
-                    disabled={submitting || isPolling}
+                    disabled={isBusy}
                   />
                 </label>
-                <input
-                  type="text"
-                  placeholder="Optional pair label"
-                  value={customPairLabel}
-                  onChange={(e) => setCustomPairLabel(e.target.value)}
-                  disabled={submitting || isPolling}
-                />
                 <button
                   type="submit"
                   className="primary-btn"
-                  disabled={submitting || isPolling}
+                  disabled={!canSubmitUpload}
                 >
-                  {submitting ? "Uploading..." : "Upload & Assess"}
+                  {submitting
+                    ? "Uploading..."
+                    : isPolling
+                      ? "Running Inference..."
+                      : isResultLoading
+                        ? "Loading Results..."
+                        : "Upload & Assess"}
                 </button>
               </div>
             )}
           </form>
 
-          {jobError && (
+          {resultFetchState === "loading" && resultTargetJobId && (
+            <p className="muted-small" role="status">
+              Job <code>{resultTargetJobId}</code> completed; loading results...
+              {activeAssessment &&
+              activeAssessment.job_id !== resultTargetJobId ? (
+                <>
+                  {" "}
+                  (Still showing previous result{" "}
+                  <code>{activeAssessment.job_id}</code>)
+                </>
+              ) : null}
+            </p>
+          )}
+
+          {resultFetchState === "error" && resultTargetJobId && (
+            <div className="job-error" role="alert">
+              <p>
+                Job <code>{resultTargetJobId}</code> completed, but its result
+                could not be loaded ({resultError ?? "request error"}).
+                {activeAssessment &&
+                activeAssessment.job_id !== resultTargetJobId ? (
+                  <>
+                    {" "}
+                    Still showing previous result{" "}
+                    <code>{activeAssessment.job_id}</code>.
+                  </>
+                ) : null}
+              </p>
+              <button
+                type="button"
+                className="export-btn"
+                onClick={handleRetryResultLoad}
+                disabled={isResultLoading}
+              >
+                Retry loading result
+              </button>
+            </div>
+          )}
+
+          {submissionError && (
             <p className="job-error" role="alert">
-              {jobError}
+              {submissionError}
             </p>
           )}
         </div>

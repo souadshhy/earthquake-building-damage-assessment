@@ -8,6 +8,7 @@ import {
 } from "../types/assessment";
 
 interface InspectionMapProps {
+  assessmentKey: string;
   features: BuildingFeature[];
   selectedId: string | null;
   onSelectFeature: (buildingId: string) => void;
@@ -38,6 +39,7 @@ function FitBoundsToFeatures({ features }: { features: BuildingFeature[] }) {
 }
 
 export default function InspectionMap({
+  assessmentKey,
   features,
   selectedId,
   onSelectFeature,
@@ -47,9 +49,11 @@ export default function InspectionMap({
     features,
   };
 
-  const layerKey = `${features.map((f) => f.properties.building_id).join(",")}|${
-    selectedId ?? "none"
-  }`;
+  const layerKey = JSON.stringify([
+    assessmentKey,
+    features.map((feature) => feature.properties.building_id),
+    selectedId,
+  ]);
 
   return (
     <div className="map-wrapper">
