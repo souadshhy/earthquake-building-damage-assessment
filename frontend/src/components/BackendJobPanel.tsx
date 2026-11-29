@@ -75,6 +75,7 @@ export default function BackendJobPanel({
   useEffect(() => {
     if (mode !== "live") {
       invalidateInFlightWork();
+      setSubmitting(false);
       return;
     }
 
@@ -167,6 +168,7 @@ export default function BackendJobPanel({
         }
 
         setActiveJob(statusRes);
+        setSubmissionError(null);
 
         if (statusRes.status === "completed") {
           setResultTargetJobId(statusRes.job_id);
@@ -193,8 +195,9 @@ export default function BackendJobPanel({
           return;
         }
         setSubmissionError(
-          err instanceof Error ? err.message : "Error polling job status."
+          `${err instanceof Error ? err.message : "Error polling job status."} Retrying job status automatically...`
         );
+        timeoutId = window.setTimeout(pollOnce, 2000);
       }
     }
 
