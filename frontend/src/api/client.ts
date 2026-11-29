@@ -80,13 +80,15 @@ async function handleJson<T>(res: Response): Promise<T> {
   return (await res.json()) as T;
 }
 
-export async function fetchHealth(): Promise<HealthResponse> {
-  const res = await fetch(`${API_BASE}/health`);
+export async function fetchHealth(signal?: AbortSignal): Promise<HealthResponse> {
+  const res = await fetch(`${API_BASE}/health`, { signal });
   return handleJson<HealthResponse>(res);
 }
 
-export async function fetchPreparedPairs(): Promise<PairsListResponse> {
-  const res = await fetch(`${API_BASE}/pairs`);
+export async function fetchPreparedPairs(
+  signal?: AbortSignal
+): Promise<PairsListResponse> {
+  const res = await fetch(`${API_BASE}/pairs`, { signal });
   const data = await handleJson<PairsListResponse | PreparedPair[]>(res);
   if (Array.isArray(data)) {
     return { pairs: data, rejected: [] };
@@ -98,20 +100,25 @@ export async function fetchPreparedPairs(): Promise<PairsListResponse> {
 }
 
 export async function submitPreparedPairJob(
-  pairId: string
+  pairId: string,
+  signal?: AbortSignal
 ): Promise<JobStatusResponse> {
   const res = await fetch(`${API_BASE}/jobs`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ input_type: "prepared", pair_id: pairId }),
+    signal,
   });
   return handleJson<JobStatusResponse>(res);
 }
 
-export async function submitUploadJob(params: {
-  beforeFile: File;
-  afterFile: File;
-}): Promise<JobStatusResponse> {
+export async function submitUploadJob(
+  params: {
+    beforeFile: File;
+    afterFile: File;
+  },
+  signal?: AbortSignal
+): Promise<JobStatusResponse> {
   const form = new FormData();
   form.append("input_type", "upload");
   form.append("before", params.beforeFile);
@@ -120,22 +127,28 @@ export async function submitUploadJob(params: {
   const res = await fetch(`${API_BASE}/jobs`, {
     method: "POST",
     body: form,
+    signal,
   });
   return handleJson<JobStatusResponse>(res);
 }
 
 export async function fetchJobStatus(
-  jobId: string
+  jobId: string,
+  signal?: AbortSignal
 ): Promise<JobStatusResponse> {
-  const res = await fetch(`${API_BASE}/jobs/${encodeURIComponent(jobId)}`);
+  const res = await fetch(`${API_BASE}/jobs/${encodeURIComponent(jobId)}`, {
+    signal,
+  });
   return handleJson<JobStatusResponse>(res);
 }
 
 export async function fetchJobResult(
-  jobId: string
+  jobId: string,
+  signal?: AbortSignal
 ): Promise<AssessmentResult> {
   const res = await fetch(
-    `${API_BASE}/jobs/${encodeURIComponent(jobId)}/buildings`
+    `${API_BASE}/jobs/${encodeURIComponent(jobId)}/buildings`,
+    { signal }
   );
   return handleJson<AssessmentResult>(res);
 }

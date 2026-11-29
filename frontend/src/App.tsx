@@ -210,6 +210,7 @@ export default function App() {
           <main className="workspace-grid">
             <div className="map-column">
               <InspectionMap
+                assessmentKey={`${mode}:${assessment.job_id}`}
                 features={visibleFeatures}
                 selectedId={selectedId}
                 onSelectFeature={setSelectedId}

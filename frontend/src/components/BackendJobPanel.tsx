@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import {
   HealthResponse,
   JobStatusResponse,
@@ -14,6 +14,7 @@ import {
 import { AssessmentResult } from "../types/assessment";
 
 export type DataSourceMode = "fixture" | "live";
+export type ResultFetchState = "idle" | "loading" | "loaded" | "error";
 
 interface BackendJobPanelProps {
   mode: DataSourceMode;
@@ -21,6 +22,10 @@ interface BackendJobPanelProps {
   activeAssessment: AssessmentResult | null;
   visibleCount: number;
   onLiveResultLoaded: (result: AssessmentResult) => void;
+}
+
+function isAbortError(err: unknown): boolean {
+  return err instanceof DOMException && err.name === "AbortError";
 }
 
 export default function BackendJobPanel({
@@ -44,22 +49,48 @@ export default function BackendJobPanel({
 
   const [activeJob, setActiveJob] = useState<JobStatusResponse | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [jobError, setJobError] = useState<string | null>(null);
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
 
+  // Separate result-retrieval state from backend job status
+  const [resultTargetJobId, setResultTargetJobId] = useState<string | null>(
+    null
+  );
+  const [resultFetchState, setResultFetchState] =
+    useState<ResultFetchState>("idle");
+  const [resultError, setResultError] = useState<string | null>(null);
+  const [resultRetryNonce, setResultRetryNonce] = useState(0);
+
+  const modeRef = useRef<DataSourceMode>(mode);
+  modeRef.current = mode;
+
+  const generationRef = useRef(0);
+  const onLiveResultLoadedRef = useRef(onLiveResultLoaded);
+  onLiveResultLoadedRef.current = onLiveResultLoaded;
+
+  const invalidateInFlightWork = useCallback(() => {
+    generationRef.current += 1;
+  }, []);
+
+  // Load health & prepared pair registry when in live mode
   useEffect(() => {
-    if (mode !== "live") return;
+    if (mode !== "live") {
+      invalidateInFlightWork();
+      return;
+    }
+
+    const controller = new AbortController();
     let cancelled = false;
 
     async function loadBackendMeta() {
       setPairsLoading(true);
       try {
-        const h = await fetchHealth();
+        const h = await fetchHealth(controller.signal);
         if (!cancelled) {
           setHealth(h);
           setHealthError(null);
         }
       } catch (err) {
-        if (!cancelled) {
+        if (!cancelled && !isAbortError(err)) {
           setHealth(null);
           setHealthError(
             err instanceof Error
@@ -70,7 +101,7 @@ export default function BackendJobPanel({
       }
 
       try {
-        const registry = await fetchPreparedPairs();
+        const registry = await fetchPreparedPairs(controller.signal);
         if (!cancelled) {
           setPairs(registry.pairs);
           setPairsError(null);
@@ -81,7 +112,7 @@ export default function BackendJobPanel({
           );
         }
       } catch (err) {
-        if (!cancelled) {
+        if (!cancelled && !isAbortError(err)) {
           setPairs([]);
           setSelectedPairId("");
           setPairsError(
@@ -98,68 +129,181 @@ export default function BackendJobPanel({
     loadBackendMeta();
     return () => {
       cancelled = true;
+      controller.abort();
     };
-  }, [mode]);
+  }, [mode, invalidateInFlightWork]);
+
+  // Serial polling loop while activeJob is queued or running
+  const activeJobId = activeJob?.job_id ?? null;
+  const activeJobStatus = activeJob?.status ?? null;
 
   useEffect(() => {
     if (
       mode !== "live" ||
-      !activeJob ||
-      (activeJob.status !== "queued" && activeJob.status !== "running")
+      !activeJobId ||
+      (activeJobStatus !== "queued" && activeJobStatus !== "running")
     ) {
       return;
     }
 
-    const timer = window.setInterval(async () => {
+    const gen = generationRef.current;
+    const controller = new AbortController();
+    let cancelled = false;
+    let timeoutId: number | null = null;
+
+    async function pollOnce() {
+      if (cancelled || generationRef.current !== gen || modeRef.current !== "live") {
+        return;
+      }
+
       try {
-        const statusRes = await fetchJobStatus(activeJob.job_id);
+        const statusRes = await fetchJobStatus(activeJobId!, controller.signal);
+        if (
+          cancelled ||
+          generationRef.current !== gen ||
+          modeRef.current !== "live"
+        ) {
+          return;
+        }
+
         setActiveJob(statusRes);
 
         if (statusRes.status === "completed") {
-          const result = await fetchJobResult(statusRes.job_id);
-          onLiveResultLoaded(result);
-        } else if (statusRes.status === "failed") {
-          setJobError(statusRes.error || "Inference job failed on backend.");
+          setResultTargetJobId(statusRes.job_id);
+          setResultFetchState("loading");
+          setResultError(null);
+          return;
         }
+
+        if (statusRes.status === "failed") {
+          setSubmissionError(
+            statusRes.error || "Inference job failed on backend."
+          );
+          return;
+        }
+
+        timeoutId = window.setTimeout(pollOnce, 2000);
       } catch (err) {
-        setJobError(
+        if (
+          cancelled ||
+          isAbortError(err) ||
+          generationRef.current !== gen ||
+          modeRef.current !== "live"
+        ) {
+          return;
+        }
+        setSubmissionError(
           err instanceof Error ? err.message : "Error polling job status."
         );
       }
-    }, 2000);
+    }
 
-    return () => window.clearInterval(timer);
-  }, [mode, activeJob, onLiveResultLoaded]);
+    timeoutId = window.setTimeout(pollOnce, 2000);
+
+    return () => {
+      cancelled = true;
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [mode, activeJobId, activeJobStatus]);
+
+  // Single unified result-retrieval path for both polled & immediate completions + retries
+  useEffect(() => {
+    if (
+      mode !== "live" ||
+      !resultTargetJobId ||
+      resultFetchState !== "loading"
+    ) {
+      return;
+    }
+
+    const targetJobId = resultTargetJobId;
+    const gen = generationRef.current;
+    const controller = new AbortController();
+    let cancelled = false;
+
+    async function retrieveResult() {
+      try {
+        const result = await fetchJobResult(targetJobId, controller.signal);
+        if (
+          cancelled ||
+          generationRef.current !== gen ||
+          modeRef.current !== "live"
+        ) {
+          return;
+        }
+
+        if (result.job_id !== targetJobId) {
+          setResultFetchState("error");
+          setResultError(
+            `Result job mismatch: expected ${targetJobId}, got ${result.job_id}.`
+          );
+          return;
+        }
+
+        setResultError(null);
+        setResultFetchState("loaded");
+        onLiveResultLoadedRef.current(result);
+      } catch (err) {
+        if (
+          cancelled ||
+          isAbortError(err) ||
+          generationRef.current !== gen ||
+          modeRef.current !== "live"
+        ) {
+          return;
+        }
+        const detail =
+          err instanceof Error ? err.message : "Failed to fetch job buildings.";
+        setResultFetchState("error");
+        setResultError(detail);
+      }
+    }
+
+    retrieveResult();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [mode, resultTargetJobId, resultFetchState, resultRetryNonce]);
 
   const isPolling =
     activeJob?.status === "queued" || activeJob?.status === "running";
+  const isResultLoading = resultFetchState === "loading";
+  const isBusy = submitting || isPolling || isResultLoading;
   const inferenceReady = Boolean(health?.inference_ready);
+
   const canSubmitPrepared =
-    inferenceReady && !submitting && !isPolling && Boolean(selectedPairId);
+    inferenceReady && !isBusy && Boolean(selectedPairId);
   const canSubmitUpload =
-    inferenceReady &&
-    !submitting &&
-    !isPolling &&
-    Boolean(beforeFile && afterFile);
+    inferenceReady && !isBusy && Boolean(beforeFile && afterFile);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!inferenceReady) return;
-    setJobError(null);
+    if (!inferenceReady || isBusy) return;
+
+    invalidateInFlightWork();
+    const gen = generationRef.current;
+
+    setSubmissionError(null);
+    setResultError(null);
+    setResultTargetJobId(null);
+    setResultFetchState("idle");
     setSubmitting(true);
 
     try {
       let job: JobStatusResponse;
       if (submissionTab === "prepared") {
         if (!selectedPairId) {
-          setJobError("No valid prepared pair selected.");
+          setSubmissionError("No valid prepared pair selected.");
           setSubmitting(false);
           return;
         }
         job = await submitPreparedPairJob(selectedPairId);
       } else {
         if (!beforeFile || !afterFile) {
-          setJobError("Please select both a Before and After GeoTIFF file.");
+          setSubmissionError("Please select both a Before and After GeoTIFF file.");
           setSubmitting(false);
           return;
         }
@@ -169,20 +313,36 @@ export default function BackendJobPanel({
         });
       }
 
+      if (generationRef.current !== gen || modeRef.current !== "live") {
+        return;
+      }
+
       setActiveJob(job);
       if (job.status === "completed") {
-        const result = await fetchJobResult(job.job_id);
-        onLiveResultLoaded(result);
+        setResultTargetJobId(job.job_id);
+        setResultFetchState("loading");
       } else if (job.status === "failed") {
-        setJobError(job.error || "Job failed immediately.");
+        setSubmissionError(job.error || "Job failed immediately.");
       }
     } catch (err) {
-      setJobError(
-        err instanceof Error ? err.message : "Failed to submit assessment job."
-      );
+      if (generationRef.current === gen && modeRef.current === "live") {
+        setSubmissionError(
+          err instanceof Error ? err.message : "Failed to submit assessment job."
+        );
+      }
     } finally {
-      setSubmitting(false);
+      if (generationRef.current === gen) {
+        setSubmitting(false);
+      }
     }
+  }
+
+  function handleRetryResultLoad() {
+    if (!resultTargetJobId || isResultLoading) return;
+    invalidateInFlightWork();
+    setResultError(null);
+    setResultFetchState("loading");
+    setResultRetryNonce((n) => n + 1);
   }
 
   function handleFixtureExport(format: "geojson" | "csv") {
@@ -230,6 +390,11 @@ export default function BackendJobPanel({
   }
 
   const jobTotalCount = activeAssessment?.counts.total ?? 0;
+  const showingPreviousAssessment =
+    mode === "live" &&
+    Boolean(activeAssessment) &&
+    Boolean(resultTargetJobId) &&
+    activeAssessment?.job_id !== resultTargetJobId;
 
   return (
     <section className="backend-panel" aria-label="Data source and exports">
@@ -255,8 +420,17 @@ export default function BackendJobPanel({
           {activeAssessment ? (
             <>
               <span className="muted-small">
-                Download whole job ({jobTotalCount} total &middot; {visibleCount}{" "}
-                visible):
+                Download whole job{" "}
+                {showingPreviousAssessment ? (
+                  <>
+                    (previous result <code>{activeAssessment.job_id}</code>:{" "}
+                    {jobTotalCount} total &middot; {visibleCount} visible):
+                  </>
+                ) : (
+                  <>
+                    ({jobTotalCount} total &middot; {visibleCount} visible):
+                  </>
+                )}
               </span>
               {activeAssessment.is_fixture ? (
                 <>
@@ -372,7 +546,7 @@ export default function BackendJobPanel({
                   <select
                     value={selectedPairId}
                     onChange={(e) => setSelectedPairId(e.target.value)}
-                    disabled={submitting || isPolling}
+                    disabled={isBusy}
                   >
                     {pairs.map((p) => (
                       <option key={p.pair_id} value={p.pair_id}>
@@ -391,7 +565,9 @@ export default function BackendJobPanel({
                     ? "Submitting..."
                     : isPolling
                       ? "Running Inference..."
-                      : "Run Assessment"}
+                      : isResultLoading
+                        ? "Loading Results..."
+                        : "Run Assessment"}
                 </button>
               </div>
             ) : (
@@ -402,7 +578,7 @@ export default function BackendJobPanel({
                     type="file"
                     accept=".tif,.tiff"
                     onChange={(e) => setBeforeFile(e.target.files?.[0] ?? null)}
-                    disabled={submitting || isPolling}
+                    disabled={isBusy}
                   />
                 </label>
                 <label className="file-input-label">
@@ -411,7 +587,7 @@ export default function BackendJobPanel({
                     type="file"
                     accept=".tif,.tiff"
                     onChange={(e) => setAfterFile(e.target.files?.[0] ?? null)}
-                    disabled={submitting || isPolling}
+                    disabled={isBusy}
                   />
                 </label>
                 <button
@@ -423,15 +599,56 @@ export default function BackendJobPanel({
                     ? "Uploading..."
                     : isPolling
                       ? "Running Inference..."
-                      : "Upload & Assess"}
+                      : isResultLoading
+                        ? "Loading Results..."
+                        : "Upload & Assess"}
                 </button>
               </div>
             )}
           </form>
 
-          {jobError && (
+          {resultFetchState === "loading" && resultTargetJobId && (
+            <p className="muted-small" role="status">
+              Job <code>{resultTargetJobId}</code> completed; loading results...
+              {activeAssessment &&
+              activeAssessment.job_id !== resultTargetJobId ? (
+                <>
+                  {" "}
+                  (Still showing previous result{" "}
+                  <code>{activeAssessment.job_id}</code>)
+                </>
+              ) : null}
+            </p>
+          )}
+
+          {resultFetchState === "error" && resultTargetJobId && (
+            <div className="job-error" role="alert">
+              <p>
+                Job <code>{resultTargetJobId}</code> completed, but its result
+                could not be loaded ({resultError ?? "request error"}).
+                {activeAssessment &&
+                activeAssessment.job_id !== resultTargetJobId ? (
+                  <>
+                    {" "}
+                    Still showing previous result{" "}
+                    <code>{activeAssessment.job_id}</code>.
+                  </>
+                ) : null}
+              </p>
+              <button
+                type="button"
+                className="export-btn"
+                onClick={handleRetryResultLoad}
+                disabled={isResultLoading}
+              >
+                Retry loading result
+              </button>
+            </div>
+          )}
+
+          {submissionError && (
             <p className="job-error" role="alert">
-              {jobError}
+              {submissionError}
             </p>
           )}
         </div>
