@@ -1,0 +1,48 @@
+﻿{
+    "version":  1,
+    "archive":  "train_images_labels_targets.tar",
+    "archive_bytes":  8381754539,
+    "event_assignments":  {
+                              "hurricane-harvey":  "train",
+                              "hurricane-michael":  "train",
+                              "hurricane-florence":  "validation",
+                              "hurricane-matthew":  "test",
+                              "mexico-earthquake":  "train"
+                          },
+    "classes":  [
+                    "no-damage",
+                    "minor-damage",
+                    "major-damage",
+                    "destroyed"
+                ],
+    "class_counts":  {
+                         "train":  [
+                                       58047,
+                                       7978,
+                                       10153,
+                                       1160
+                                   ],
+                         "validation":  [
+                                            4689,
+                                            132,
+                                            1245,
+                                            54
+                                        ],
+                         "test":  [
+                                      2515,
+                                      6548,
+                                      1945,
+                                      2147
+                                  ]
+                     },
+    "pairs":  1340,
+    "buildings":  96613,
+    "buildings_sha256":  "0c3aa8d2c70d68eed4df521c3b25b6be345ec690c7af040d2848cd1f74263131",
+    "pairs_sha256":  "a4200d068ed0b3f4ce6a6d9e435875ad855abe15f6dfb16e49104eb7784cf43c",
+    "leakage_checks":  [
+                           "geographic_extent_overlap",
+                           "exact_image_sha256",
+                           "source_catalog_ids"
+                       ],
+    "limitations":  "No perceptual-duplicate or independent absolute-position validation. Within-split overlaps may repeat buildings."
+}
