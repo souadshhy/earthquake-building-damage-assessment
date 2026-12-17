@@ -1,0 +1,1520 @@
+[
+  {
+    "epoch": 1,
+    "loss": 0.851288271664858,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.7618409294012511,
+          "recall": 0.363616975901045,
+          "f1": 0.4922765988162264,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.04,
+          "recall": 0.07575757575757576,
+          "f1": 0.05235602094240838,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.21783387622149838,
+          "recall": 0.42971887550200805,
+          "f1": 0.28911105106727913,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.017006802721088437,
+          "recall": 0.37037037037037035,
+          "f1": 0.032520325203252036,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.21656599900729145,
+      "confusion_matrix": [
+        [
+          1705,
+          198,
+          1834,
+          952
+        ],
+        [
+          45,
+          10,
+          63,
+          14
+        ],
+        [
+          478,
+          42,
+          535,
+          190
+        ],
+        [
+          10,
+          0,
+          24,
+          20
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 2,
+    "loss": 0.8207670244525842,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.7280966767371602,
+          "recall": 0.15419065898912349,
+          "f1": 0.25448785638859556,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.023538344722854973,
+          "recall": 0.4696969696969697,
+          "f1": 0.04483007953723789,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.22564102564102564,
+          "recall": 0.3534136546184739,
+          "f1": 0.27543035993740217,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.01841620626151013,
+          "recall": 0.18518518518518517,
+          "f1": 0.03350083752093803,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.1520622833460434,
+      "confusion_matrix": [
+        [
+          723,
+          2088,
+          1449,
+          429
+        ],
+        [
+          23,
+          62,
+          39,
+          8
+        ],
+        [
+          242,
+          467,
+          440,
+          96
+        ],
+        [
+          5,
+          17,
+          22,
+          10
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 3,
+    "loss": 0.814007382215697,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.7794553788083042,
+          "recall": 0.6165493708679889,
+          "f1": 0.6884972612526793,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.01968503937007874,
+          "recall": 0.03787878787878788,
+          "f1": 0.025906735751295335,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.2529053680132817,
+          "recall": 0.3670682730923695,
+          "f1": 0.299475753604194,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.02,
+          "recall": 0.12962962962962962,
+          "f1": 0.034653465346534656,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.26213330398867585,
+      "confusion_matrix": [
+        [
+          2891,
+          219,
+          1286,
+          293
+        ],
+        [
+          82,
+          5,
+          40,
+          5
+        ],
+        [
+          714,
+          29,
+          457,
+          45
+        ],
+        [
+          22,
+          1,
+          24,
+          7
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 4,
+    "loss": 0.8062519723465486,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.8464611872146118,
+          "recall": 0.3162721262529324,
+          "f1": 0.4604875019406925,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.03896103896103896,
+          "recall": 0.09090909090909091,
+          "f1": 0.05454545454545455,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.2863304578633046,
+          "recall": 0.6931726907630522,
+          "f1": 0.40525945057525237,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.010516252390057362,
+          "recall": 0.2037037037037037,
+          "f1": 0.02,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.23507310176534985,
+      "confusion_matrix": [
+        [
+          1483,
+          281,
+          2049,
+          876
+        ],
+        [
+          45,
+          12,
+          63,
+          12
+        ],
+        [
+          222,
+          13,
+          863,
+          147
+        ],
+        [
+          2,
+          2,
+          39,
+          11
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 5,
+    "loss": 0.6941723278764116,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.8778696051423324,
+          "recall": 0.4077628492215824,
+          "f1": 0.5568661715450706,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.044444444444444446,
+          "recall": 0.09090909090909091,
+          "f1": 0.059701492537313425,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.3065989847715736,
+          "recall": 0.727710843373494,
+          "f1": 0.43142857142857144,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.019525801952580194,
+          "recall": 0.25925925925925924,
+          "f1": 0.03631647211413748,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.2710781769062732,
+      "confusion_matrix": [
+        [
+          1912,
+          236,
+          1937,
+          604
+        ],
+        [
+          38,
+          12,
+          75,
+          7
+        ],
+        [
+          227,
+          20,
+          906,
+          92
+        ],
+        [
+          1,
+          2,
+          37,
+          14
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 6,
+    "loss": 0.6808243813436289,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.8642779587404995,
+          "recall": 0.509277031349968,
+          "f1": 0.640901771336554,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.07407407407407407,
+          "recall": 0.12121212121212122,
+          "f1": 0.09195402298850573,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.3580827067669173,
+          "recall": 0.6120481927710844,
+          "f1": 0.45182330269789506,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.017769002961500493,
+          "recall": 0.3333333333333333,
+          "f1": 0.033739456419868794,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.3046046383607059,
+      "confusion_matrix": [
+        [
+          2388,
+          173,
+          1281,
+          847
+        ],
+        [
+          56,
+          16,
+          53,
+          7
+        ],
+        [
+          315,
+          27,
+          762,
+          141
+        ],
+        [
+          4,
+          0,
+          32,
+          18
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 7,
+    "loss": 0.6410651768907984,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.9318051575931232,
+          "recall": 0.3467690339091491,
+          "f1": 0.505439850792664,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.04060913705583756,
+          "recall": 0.18181818181818182,
+          "f1": 0.06639004149377593,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.3393959077622605,
+          "recall": 0.8393574297188755,
+          "f1": 0.4833487511563368,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.018439716312056736,
+          "recall": 0.24074074074074073,
+          "f1": 0.034255599472990776,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.2723585607289418,
+      "confusion_matrix": [
+        [
+          1626,
+          556,
+          1915,
+          592
+        ],
+        [
+          21,
+          24,
+          81,
+          6
+        ],
+        [
+          96,
+          10,
+          1045,
+          94
+        ],
+        [
+          2,
+          1,
+          38,
+          13
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 8,
+    "loss": 0.6152464505970897,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.8574495491627308,
+          "recall": 0.42589038174450844,
+          "f1": 0.5691080079794814,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.05012531328320802,
+          "recall": 0.15151515151515152,
+          "f1": 0.07532956685499058,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.32142857142857145,
+          "recall": 0.636144578313253,
+          "f1": 0.427069290913993,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.018318965517241378,
+          "recall": 0.3148148148148148,
+          "f1": 0.03462321792260692,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.276532520917768,
+      "confusion_matrix": [
+        [
+          1997,
+          319,
+          1591,
+          782
+        ],
+        [
+          52,
+          20,
+          53,
+          7
+        ],
+        [
+          274,
+          57,
+          792,
+          122
+        ],
+        [
+          6,
+          3,
+          28,
+          17
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 9,
+    "loss": 0.5990851146913063,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.8765432098765432,
+          "recall": 0.4693964597995308,
+          "f1": 0.6113888888888889,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.038120567375886524,
+          "recall": 0.32575757575757575,
+          "f1": 0.06825396825396825,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.429732868757259,
+          "recall": 0.5943775100401606,
+          "f1": 0.4988203572632289,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.022397891963109356,
+          "recall": 0.3148148148148148,
+          "f1": 0.041820418204182044,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.30507090815256704,
+      "confusion_matrix": [
+        [
+          2201,
+          936,
+          917,
+          635
+        ],
+        [
+          39,
+          43,
+          40,
+          10
+        ],
+        [
+          264,
+          144,
+          740,
+          97
+        ],
+        [
+          7,
+          5,
+          25,
+          17
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 10,
+    "loss": 0.5800984406903121,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.8876404494382022,
+          "recall": 0.5222862017487737,
+          "f1": 0.657626208378088,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.037889039242219216,
+          "recall": 0.21212121212121213,
+          "f1": 0.0642939150401837,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.4456575682382134,
+          "recall": 0.721285140562249,
+          "f1": 0.5509202453987729,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.023064250411861616,
+          "recall": 0.25925925925925924,
+          "f1": 0.04236006051437217,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.3288001073328542,
+      "confusion_matrix": [
+        [
+          2449,
+          676,
+          1034,
+          530
+        ],
+        [
+          48,
+          28,
+          53,
+          3
+        ],
+        [
+          254,
+          33,
+          898,
+          60
+        ],
+        [
+          8,
+          2,
+          30,
+          14
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 11,
+    "loss": 0.5576899993323162,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.8905027932960894,
+          "recall": 0.5099168266154831,
+          "f1": 0.6484947111472742,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.031055900621118012,
+          "recall": 0.15151515151515152,
+          "f1": 0.051546391752577324,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.3963774220724516,
+          "recall": 0.7558232931726908,
+          "f1": 0.5200331583310307,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.016786570743405275,
+          "recall": 0.12962962962962962,
+          "f1": 0.029723991507430995,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.3124495631845783,
+      "confusion_matrix": [
+        [
+          2391,
+          606,
+          1332,
+          360
+        ],
+        [
+          46,
+          20,
+          62,
+          4
+        ],
+        [
+          241,
+          17,
+          941,
+          46
+        ],
+        [
+          7,
+          1,
+          39,
+          7
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 12,
+    "loss": 0.5569386885285279,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.8593215063803299,
+          "recall": 0.5888249093623373,
+          "f1": 0.6988104277398125,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.03721488595438175,
+          "recall": 0.23484848484848486,
+          "f1": 0.06424870466321243,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.5128398791540786,
+          "recall": 0.5453815261044177,
+          "f1": 0.5286103542234334,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.021333333333333333,
+          "recall": 0.2962962962962963,
+          "f1": 0.03980099502487562,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.3328676204128335,
+      "confusion_matrix": [
+        [
+          2761,
+          718,
+          574,
+          636
+        ],
+        [
+          53,
+          31,
+          44,
+          4
+        ],
+        [
+          391,
+          81,
+          679,
+          94
+        ],
+        [
+          8,
+          3,
+          27,
+          16
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 13,
+    "loss": 0.5422081227484054,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.8863443596268024,
+          "recall": 0.4457240349754745,
+          "f1": 0.5931602100184475,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.042682926829268296,
+          "recall": 0.21212121212121213,
+          "f1": 0.07106598984771573,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.4077757685352622,
+          "recall": 0.7244979919678715,
+          "f1": 0.5218397454440266,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.015659955257270694,
+          "recall": 0.25925925925925924,
+          "f1": 0.02953586497890295,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.3039004525722732,
+      "confusion_matrix": [
+        [
+          2090,
+          595,
+          1219,
+          785
+        ],
+        [
+          42,
+          28,
+          57,
+          5
+        ],
+        [
+          222,
+          31,
+          902,
+          90
+        ],
+        [
+          4,
+          2,
+          34,
+          14
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 14,
+    "loss": 0.526457313425842,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.8385744234800838,
+          "recall": 0.6824482832160376,
+          "f1": 0.752498530276308,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.04664179104477612,
+          "recall": 0.1893939393939394,
+          "f1": 0.0748502994011976,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.5862422997946611,
+          "recall": 0.45863453815261046,
+          "f1": 0.5146462370437134,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.017632241813602016,
+          "recall": 0.25925925925925924,
+          "f1": 0.0330188679245283,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.3437534836614368,
+      "confusion_matrix": [
+        [
+          3200,
+          461,
+          349,
+          679
+        ],
+        [
+          69,
+          25,
+          31,
+          7
+        ],
+        [
+          533,
+          47,
+          571,
+          94
+        ],
+        [
+          14,
+          3,
+          23,
+          14
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 15,
+    "loss": 0.5138202333082258,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.847298117789921,
+          "recall": 0.5952228620174878,
+          "f1": 0.6992358762370037,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.03656597774244833,
+          "recall": 0.17424242424242425,
+          "f1": 0.06044678055190539,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.5490033222591362,
+          "recall": 0.5309236947791165,
+          "f1": 0.5398121682319315,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.01812688821752266,
+          "recall": 0.3333333333333333,
+          "f1": 0.034383954154727794,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.33346969479389205,
+      "confusion_matrix": [
+        [
+          2791,
+          549,
+          481,
+          868
+        ],
+        [
+          67,
+          23,
+          34,
+          8
+        ],
+        [
+          429,
+          56,
+          661,
+          99
+        ],
+        [
+          7,
+          1,
+          28,
+          18
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 16,
+    "loss": 0.5054514156211357,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.9113588110403397,
+          "recall": 0.3661761569631051,
+          "f1": 0.5224402860185609,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.03203883495145631,
+          "recall": 0.25,
+          "f1": 0.05679862306368331,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.43501454898157127,
+          "recall": 0.7204819277108434,
+          "f1": 0.5424856365285757,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.017482517482517484,
+          "recall": 0.37037037037037035,
+          "f1": 0.0333889816360601,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.28877838181172005,
+      "confusion_matrix": [
+        [
+          1717,
+          926,
+          1080,
+          966
+        ],
+        [
+          38,
+          33,
+          54,
+          7
+        ],
+        [
+          128,
+          69,
+          897,
+          151
+        ],
+        [
+          1,
+          2,
+          31,
+          20
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 17,
+    "loss": 0.4951268511218969,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.8949554896142433,
+          "recall": 0.6432075069311154,
+          "f1": 0.7484799602928404,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.04669260700389105,
+          "recall": 0.18181818181818182,
+          "f1": 0.07430340557275543,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.48683440608543005,
+          "recall": 0.668273092369478,
+          "f1": 0.5633039945836154,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.024667931688804556,
+          "recall": 0.24074074074074073,
+          "f1": 0.04475043029259897,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.35770944768545254,
+      "confusion_matrix": [
+        [
+          3016,
+          446,
+          799,
+          428
+        ],
+        [
+          60,
+          24,
+          46,
+          2
+        ],
+        [
+          285,
+          44,
+          832,
+          84
+        ],
+        [
+          9,
+          0,
+          32,
+          13
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 18,
+    "loss": 0.48106296574115065,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.8632825719120135,
+          "recall": 0.544039240776285,
+          "f1": 0.6674515960230246,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.04940711462450593,
+          "recall": 0.1893939393939394,
+          "f1": 0.07836990595611286,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.41914191419141916,
+          "recall": 0.6120481927710844,
+          "f1": 0.4975514201762978,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.02140309155766944,
+          "recall": 0.3333333333333333,
+          "f1": 0.04022346368715084,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.3208990964606465,
+      "confusion_matrix": [
+        [
+          2551,
+          444,
+          983,
+          711
+        ],
+        [
+          56,
+          25,
+          42,
+          9
+        ],
+        [
+          343,
+          37,
+          762,
+          103
+        ],
+        [
+          5,
+          0,
+          31,
+          18
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 19,
+    "loss": 0.4736851264553489,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.8502024291497976,
+          "recall": 0.6717850287907869,
+          "f1": 0.7505360972122945,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.027124773960216998,
+          "recall": 0.11363636363636363,
+          "f1": 0.0437956204379562,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.5872302158273381,
+          "recall": 0.5244979919678715,
+          "f1": 0.5540941875265167,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.021333333333333333,
+          "recall": 0.2962962962962963,
+          "f1": 0.03980099502487562,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.3470567250504108,
+      "confusion_matrix": [
+        [
+          3150,
+          504,
+          398,
+          637
+        ],
+        [
+          76,
+          15,
+          36,
+          5
+        ],
+        [
+          467,
+          33,
+          653,
+          92
+        ],
+        [
+          12,
+          1,
+          25,
+          16
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 20,
+    "loss": 0.4650360097959144,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.8836919239164328,
+          "recall": 0.6043932608232032,
+          "f1": 0.7178318135764944,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.03816793893129771,
+          "recall": 0.11363636363636363,
+          "f1": 0.05714285714285715,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.43941109852774635,
+          "recall": 0.623293172690763,
+          "f1": 0.5154433742942545,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.01856763925729443,
+          "recall": 0.25925925925925924,
+          "f1": 0.034653465346534656,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.3312678775900352,
+      "confusion_matrix": [
+        [
+          2834,
+          323,
+          915,
+          617
+        ],
+        [
+          67,
+          15,
+          46,
+          4
+        ],
+        [
+          297,
+          53,
+          776,
+          119
+        ],
+        [
+          9,
+          2,
+          29,
+          14
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 21,
+    "loss": 0.45398485712571407,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.8459294616812516,
+          "recall": 0.6803156323309875,
+          "f1": 0.7541371158392434,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.028892455858747994,
+          "recall": 0.13636363636363635,
+          "f1": 0.04768211920529802,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.5348460291734197,
+          "recall": 0.5301204819277109,
+          "f1": 0.5324727712787414,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.016260162601626018,
+          "recall": 0.14814814814814814,
+          "f1": 0.029304029304029304,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.340899008906828,
+      "confusion_matrix": [
+        [
+          3190,
+          558,
+          509,
+          432
+        ],
+        [
+          68,
+          18,
+          39,
+          7
+        ],
+        [
+          494,
+          46,
+          660,
+          45
+        ],
+        [
+          19,
+          1,
+          26,
+          8
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  },
+  {
+    "epoch": 22,
+    "loss": 0.43774947690645316,
+    "validation": {
+      "classes": [
+        {
+          "class": "no-damage",
+          "precision": 0.861673672143676,
+          "recall": 0.48091277457880144,
+          "f1": 0.6173008486175746,
+          "support": 4689,
+          "supported": true
+        },
+        {
+          "class": "minor-damage",
+          "precision": 0.024806201550387597,
+          "recall": 0.12121212121212122,
+          "f1": 0.04118404118404118,
+          "support": 132,
+          "supported": true
+        },
+        {
+          "class": "major-damage",
+          "precision": 0.38461538461538464,
+          "recall": 0.6506024096385542,
+          "f1": 0.4834377797672336,
+          "support": 1245,
+          "supported": true
+        },
+        {
+          "class": "destroyed",
+          "precision": 0.018617021276595744,
+          "recall": 0.25925925925925924,
+          "f1": 0.0347394540942928,
+          "support": 54,
+          "supported": true
+        }
+      ],
+      "macro_f1": 0.29416553091578557,
+      "confusion_matrix": [
+        [
+          2255,
+          583,
+          1209,
+          642
+        ],
+        [
+          54,
+          16,
+          58,
+          4
+        ],
+        [
+          299,
+          44,
+          810,
+          92
+        ],
+        [
+          9,
+          2,
+          29,
+          14
+        ]
+      ],
+      "support": 6120,
+      "macro_f1_policy": "All four classes; absent-class F1 is zero and flagged unsupported."
+    }
+  }
+]
