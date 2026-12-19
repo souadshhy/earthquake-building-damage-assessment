@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
-BLOCKED={"data","weights","runs","runtime","node_modules",".venv","private","reports"}
+BLOCKED={"data","weights","runs","runtime","node_modules",".venv","private"}
 PRIVATE_DOCS={"contracts/API.md","docs/TEAM_PLAN.md","docs/OWNERSHIP.md"}
 
 
