@@ -98,6 +98,7 @@ def build_results(job_id, pair, output, directory):
               "pair_id": pair["pair_id"], "model_version": version, "status": "completed",
               "image_ids": pair["image_ids"], "counts": counts, "buildings": collection,
               "geography": {key: pair[key] for key in ("crs", "transform", "provenance")}}
+    result["overlay_bounds"] = save_overlays(images, pair, directory)
     write_json(directory / "result.json", result)
     write_json(directory / "results.geojson", collection)
     with (directory / "results.csv").open("w", newline="", encoding="utf-8") as stream:
@@ -105,3 +106,23 @@ def build_results(job_id, pair, output, directory):
         writer.writeheader()
         writer.writerows(rows)
     return result
+
+def save_overlays(images, pair, directory):
+    """Warp imagery into Leaflet's Web Mercator grid for local map display."""
+    from affine import Affine
+    from rasterio.transform import from_bounds
+    from rasterio.warp import transform_bounds, reproject, Resampling
+
+    affine = Affine(*pair["transform"])
+    corners = [affine * (x,y) for x in (0,pair["width"]) for y in (0,pair["height"])]
+    xs, ys = zip(*corners)
+    bounds = transform_bounds(pair["crs"], "EPSG:3857", min(xs), min(ys), max(xs), max(ys))
+    west, south, east, north = transform_bounds("EPSG:3857", "EPSG:4326", *bounds)
+    width, height = min(pair["width"], 1600), min(pair["height"], 1600)
+    for side, image in images.items():
+        output = np.zeros((3, height, width), dtype=np.uint8)
+        reproject(np.asarray(image).transpose(2,0,1), output, src_transform=affine,
+                  src_crs=pair["crs"], dst_transform=from_bounds(*bounds, width, height),
+                  dst_crs="EPSG:3857", resampling=Resampling.bilinear)
+        Image.fromarray(output.transpose(1,2,0)).save(directory / f"{side}.jpg", quality=92)
+    return [[south,west],[north,east]]

@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import Review from "./components/Review";
 import rawFixture from "./data/result.fixture.json";
 import InspectionMap from "./components/InspectionMap";
 import FeatureDetailPanel from "./components/FeatureDetailPanel";
@@ -15,7 +16,7 @@ import {
 const fixtureAssessment = rawFixture as unknown as AssessmentResult;
 
 export default function App() {
-  const [mode, setMode] = useState<DataSourceMode>("fixture");
+  const [mode, setMode] = useState<DataSourceMode>(import.meta.env.PROD ? "live" : "fixture");
   const [liveAssessment, setLiveAssessment] = useState<AssessmentResult | null>(
     null
   );
@@ -106,6 +107,7 @@ export default function App() {
         </div>
       )}
 
+      <div className="review-warning">Research prototype. Satellite images cannot establish structural safety. Low scores can miss serious damage. Review all groups before planning field inspections.</div>
       <header className="top-bar">
         <div>
           <h1>Building Damage &amp; Inspection Map</h1>
@@ -211,6 +213,7 @@ export default function App() {
             <div className="map-column">
               <InspectionMap
                 assessmentKey={`${mode}:${assessment.job_id}`}
+                overlay={assessment.overlay_bounds}
                 features={visibleFeatures}
                 selectedId={selectedId}
                 onSelectFeature={setSelectedId}
@@ -277,6 +280,9 @@ export default function App() {
                 )}
               </section>
 
+              {mode === "live" && selectedFeature && (
+                <Review key={assessment.job_id + selectedFeature.properties.building_id} job={assessment.job_id} pair={assessment.pair_id} feature={selectedFeature} />
+              )}
               <FeatureDetailPanel feature={selectedFeature} />
             </aside>
           </main>

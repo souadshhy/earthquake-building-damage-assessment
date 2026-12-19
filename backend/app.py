@@ -134,6 +134,14 @@ def create_app(root=ROOT, runtime=None, inference=None):
     def job_status(job_id: str):
         return get_job(job_id)
 
+    @app.get("/jobs/{job_id}/imagery/{side}")
+    def imagery(job_id: str, side: Literal["before", "after"]):
+        get_job(job_id, completed=True)
+        path = runtime / job_id / f"{side}.jpg"
+        if not path.exists():
+            raise HTTPException(404, "No image for this job")
+        return FileResponse(path, media_type="image/jpeg")
+
     @app.get("/jobs/{job_id}/buildings")
     def buildings(job_id: str):
         get_job(job_id, completed=True)

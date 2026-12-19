@@ -61,6 +61,7 @@ export interface AssessmentCounts {
 }
 
 export interface AssessmentResult {
+  overlay_bounds?: [[number,number],[number,number]];
   schema_version: string;
   is_fixture: boolean;
   job_id: string;

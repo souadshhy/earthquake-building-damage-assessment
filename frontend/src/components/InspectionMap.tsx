@@ -1,5 +1,6 @@
-import { useEffect } from "react";
-import { MapContainer, TileLayer, GeoJSON, useMap } from "react-leaflet";
+import { resolveApiAssetUrl } from "../api/client";
+import { useEffect, useState } from "react";
+import { MapContainer, ImageOverlay, TileLayer, GeoJSON, useMap } from "react-leaflet";
 import L from "leaflet";
 import {
   BuildingFeature,
@@ -9,6 +10,7 @@ import {
 
 interface InspectionMapProps {
   assessmentKey: string;
+  overlay?: [[number,number],[number,number]];
   features: BuildingFeature[];
   selectedId: string | null;
   onSelectFeature: (buildingId: string) => void;
@@ -40,10 +42,12 @@ function FitBoundsToFeatures({ features }: { features: BuildingFeature[] }) {
 
 export default function InspectionMap({
   assessmentKey,
+  overlay,
   features,
   selectedId,
   onSelectFeature,
 }: InspectionMapProps) {
+  const [side,setSide] = useState("after");
   const featureCollection = {
     type: "FeatureCollection" as const,
     features,
@@ -57,15 +61,20 @@ export default function InspectionMap({
 
   return (
     <div className="map-wrapper">
+      {overlay && <div className="image-switch"><strong>{side === "after" ? "After" : "Before"} event</strong>
+        <button onClick={()=>setSide(side==="after"?"before":"after")}>Show {side==="after"?"before":"after"}</button>
+      </div>}
       <MapContainer
+        key={assessmentKey}
+        bounds={overlay}
         center={[18.55, -72.34]}
         zoom={16}
         className="leaflet-container-box"
       >
-        <TileLayer
+        {overlay ? <ImageOverlay bounds={overlay} url={resolveApiAssetUrl("/jobs/"+assessmentKey.split(":")[1]+"/imagery/"+side)!}/> : <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        />}
 
         <FitBoundsToFeatures features={features} />
 

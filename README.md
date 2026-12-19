@@ -2,9 +2,20 @@
 
 Research prototype for inspecting before/after optical imagery and displaying predicted building or building-group damage on a local map.
 
-The backend implements validated prepared inputs and paired GeoTIFF uploads, persistent serial jobs, geographic results, crop previews and whole-job CSV/GeoJSON exports. The frontend contains a synthetic fixture map and live controls; client/API alignment remains pending. Genuine inference requires a trained provider and checkpoint, which are not supplied. No measured damage accuracy is claimed.
+The live app detects candidate building groups from the pre-event image, compares paired crops with the trained ResNet-18 and overlays predictions on the source imagery. Reviewers record reasons and export decisions separately from model output. The four-class classifier scored 0.201 macro F1 on known xBD test crops. Automatic detection adds another source of error. The detector may overlap with xBD test data. Treat all tiers as unvalidated visual suggestions. A low score cannot establish safety.
 
-## Run locally
+## Windows launch
+
+Use a full Git clone with Python 3.12 and Node 22. Create the environment once.
+
+    python -m venv .venv
+    .venv/Scripts/python.exe -m pip install -e .
+
+Run Inspect.cmd and open http://127.0.0.1:8091 after startup. The launcher verifies both checkpoints, builds the frontend and serves it with the API under /api. The first run needs internet for dependencies and the pinned Microsoft detector. The paired classifier is restored from Git commit e7b4459, so a source ZIP or shallow checkout is insufficient. Historical commits still contain that checkpoint.
+
+Select a locally prepared Haiti pair or upload two aligned RGB GeoTIFFs with matching CRS and grid. Imagery is excluded from Git. Set QUAKE_HAITI_ONLY=0 to also load the full prepared xBD registry. Click Run Assessment, inspect the map and switch between before and after. Export reviews before leaving the job. Review notes are local to this browser and job. The model CSV and GeoJSON contain all predictions, separate from review notes.
+
+## Development servers
 
 See [setup](docs/SETUP.md). Use Python 3.12 and Node 22. Run the API and frontend in separate terminals, bound to localhost. Backend health and generated API documentation are at `/health` and `/docs`.
 

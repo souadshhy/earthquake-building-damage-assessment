@@ -1,6 +1,7 @@
 """Imagery-only pair registry and geographic validation."""
 from pathlib import Path
 import warnings
+import os
 
 import numpy as np
 import rasterio
@@ -90,6 +91,8 @@ class PairRegistry:
         self.records = {}
         self.rejected = []
         for relative in ("data/haitibrd_prepared_v1/demo_pairs.json", "data/xbd_team_v1/pairs.json"):
+            if os.getenv("QUAKE_HAITI_ONLY") == "1" and "xbd_team" in relative:
+                continue
             manifest = Path(root) / relative
             if not manifest.exists():
                 continue

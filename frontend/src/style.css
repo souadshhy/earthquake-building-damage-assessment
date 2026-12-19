@@ -582,3 +582,10 @@ body {
   font-size: 0.83rem;
   font-weight: 500;
 }
+
+.review-card {display:grid;gap:10px;background:white;border:1px solid #ccd9df;border-radius:10px;padding:16px}
+.review-card textarea,.review-card select {font:inherit;padding:9px;border-radius:5px;border:1px solid #b5c5cb;width:100%}
+.review-card button,.image-switch button {background:#115d62;color:white;padding:8px 12px;border:0;border-radius:5px;cursor:pointer}
+.review-card button:disabled {opacity:.55;cursor:default}
+.review-warning {background:#fff4d2;color:#624814;padding:12px 18px;font-size:14px}
+.image-switch {display:flex;align-items:center;gap:12px;padding:10px}
