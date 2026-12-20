@@ -49,6 +49,7 @@ export class ApiError extends Error {
 
 export function resolveApiAssetUrl(assetUrl?: string | null): string | null {
   if (!assetUrl) return null;
+  if (assetUrl.startsWith("/example/")) return assetUrl;
   if (/^https?:\/\//i.test(assetUrl)) return assetUrl;
   const normalizedPath = assetUrl.startsWith("/") ? assetUrl : `/${assetUrl}`;
   if (

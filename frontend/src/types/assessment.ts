@@ -34,6 +34,8 @@ export interface BuildingProperties {
   footprint_source: FootprintSource;
   pixel_geometry?: PolygonGeometry;
   native_probabilities: [number, number, number, number];
+  resnet_probabilities?: number[];
+  uncertainty?: number;
   native_class: NativeDamageClass;
   display_probabilities: [number, number, number];
   display_category: DisplayCategory;

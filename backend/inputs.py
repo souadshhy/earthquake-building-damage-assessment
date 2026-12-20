@@ -99,6 +99,9 @@ class PairRegistry:
             for row in read_json(manifest):
                 pair_id = row.get("pair_id", "unknown")
                 try:
+                    for side in ("before","after"):
+                        if Path(row[side]).name == row[side]:
+                            row[side] = str(manifest.parent / row[side])
                     pair = validate_pair(row, read_pixels=False)
                     if pair_id in self.records:
                         raise ValueError("Duplicate prepared pair ID")

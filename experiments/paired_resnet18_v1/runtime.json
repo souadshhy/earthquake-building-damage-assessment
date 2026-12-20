@@ -1,6 +1,0 @@
-{
-  "elapsed_seconds": 87092.0523299,
-  "device": "cuda",
-  "peak_cuda_memory_bytes": 907850752,
-  "checkpoint_sha256": "8993727d632391f5853018ef047f0588f32ead3294e71228effdc3cc5452aaea"
-}

@@ -46,6 +46,8 @@ class Inspection:
             raise ValueError('Run python scripts/prepare_inspection.py to restore verified weights')
         self.detector = load_pre_event_detector(ROOT/'weights/microsoft_model_best.pth.tar')
         self.classifier, _ = load_damage(path)
+        from . import changeos
+        self.change = changeos.load()
 
     @torch.inference_mode()
     def __call__(self, pair):
@@ -70,7 +72,9 @@ class Inspection:
                 classify()
         if batch:
             classify()
-        return {'model_version': 'MS-pre-d80e9a49+paired-8993727d-v1',
+        from . import changeos
+        changeos.predict(self.change, before, after, regions)
+        return {'model_version': 'ChangeOS-81ae6386+MS-d80e9a49+ResNet-8993727d',
                 'image_ids': pair['image_ids'], 'regions': regions}
 
 

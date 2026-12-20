@@ -33,13 +33,22 @@ function FitBoundsToFeatures({ features }: { features: BuildingFeature[] }) {
 
     if (latLngs.length > 0) {
       const bounds = L.latLngBounds(latLngs);
-      map.fitBounds(bounds, { padding: [48, 48], maxZoom: 18 });
+      map.fitBounds(bounds, { padding: [48, 48], maxZoom: 21 });
     }
   }, [features, map]);
 
   return null;
 }
 
+function Follow({target}:{target?:BuildingFeature}){
+ const map=useMap();
+ useEffect(()=>{
+  if(!target)return;
+  const center=L.geoJSON(target as any).getBounds().getCenter();
+  if(!map.getBounds().pad(-.12).contains(center))map.panTo(center);
+ },[target,map]);
+ return null;
+}
 export default function InspectionMap({
   assessmentKey,
   overlay,
@@ -47,6 +56,7 @@ export default function InspectionMap({
   selectedId,
   onSelectFeature,
 }: InspectionMapProps) {
+  const [show,setShow]=useState(true);
   const [side,setSide] = useState("after");
   const featureCollection = {
     type: "FeatureCollection" as const,
@@ -61,24 +71,24 @@ export default function InspectionMap({
 
   return (
     <div className="map-wrapper">
-      {overlay && <div className="image-switch"><strong>{side === "after" ? "After" : "Before"} event</strong>
-        <button onClick={()=>setSide(side==="after"?"before":"after")}>Show {side==="after"?"before":"after"}</button>
+      {overlay && <div className="image-switch">{["before","after"].map(k=><button key={k} aria-pressed={side===k} onClick={()=>setSide(k)}>{k==="before"?"Before":"After"}</button>)}
+        <button aria-pressed={show} onClick={()=>setShow(!show)}>{show?"Hide outlines":"Show outlines"}</button>
       </div>}
       <MapContainer
         key={assessmentKey}
         bounds={overlay}
         center={[18.55, -72.34]}
-        zoom={16}
+        zoom={16} maxZoom={23} zoomSnap={0.25}
         className="leaflet-container-box"
       >
-        {overlay ? <ImageOverlay bounds={overlay} url={resolveApiAssetUrl("/jobs/"+assessmentKey.split(":")[1]+"/imagery/"+side)!}/> : <TileLayer
+        {overlay ? <ImageOverlay bounds={overlay} url={assessmentKey.endsWith(":example-haiti-02")?"/example/"+side+".jpg":resolveApiAssetUrl("/jobs/"+assessmentKey.split(":")[1]+"/imagery/"+side)!}/> : <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />}
 
-        <FitBoundsToFeatures features={features} />
+        <FitBoundsToFeatures features={features} /><Follow target={features.find(f=>f.properties.building_id===selectedId)}/>
 
-        {features.length > 0 && (
+        {show && features.length > 0 && (
           <GeoJSON
             key={layerKey}
             data={featureCollection}
@@ -90,10 +100,10 @@ export default function InspectionMap({
                 props?.display_category ?? "no_apparent_damage";
               const isSelected = props?.building_id === selectedId;
               const isReference = props?.footprint_source === "reference";
-              const color = DISPLAY_CATEGORY_META[category].color;
+              const color = props ? colors[props.native_class] : DISPLAY_CATEGORY_META[category].color;
 
               return {
-                color: isSelected ? "#0f172a" : color,
+                color: isSelected ? "#ffffff" : color,
                 weight: isSelected ? 4 : 2,
                 dashArray: isReference ? "5, 5" : undefined,
                 fillColor: color,
@@ -107,7 +117,7 @@ export default function InspectionMap({
               });
               layer.bindTooltip(
                 `${props.building_id} — ${
-                  DISPLAY_CATEGORY_META[props.display_category].label
+                  props.native_class
                 }`
               );
             }}
@@ -115,22 +125,7 @@ export default function InspectionMap({
         )}
       </MapContainer>
 
-      <div className="map-legend" aria-label="Damage category legend">
-        <strong>Map Legend (3-Category Overview)</strong>
-        <div className="legend-items">
-          {(Object.keys(DISPLAY_CATEGORY_META) as DisplayCategory[]).map(
-            (cat) => (
-              <span key={cat} className="legend-item">
-                <span
-                  className="legend-swatch"
-                  style={{ backgroundColor: DISPLAY_CATEGORY_META[cat].color }}
-                />
-                {DISPLAY_CATEGORY_META[cat].label}
-              </span>
-            )
-          )}
-        </div>
-      </div>
     </div>
   );
 }
+export const colors = {"no-damage":"#158764","minor-damage":"#d5a100","major-damage":"#eb631b","destroyed":"#bd244c"};

@@ -1,0 +1,40 @@
+body{background:#eef3f4;color:#172f39;margin:0;font:14px/1.45 "Segoe UI",sans-serif}
+.qi{max-width:1640px;margin:auto;padding:18px 3vw 32px}
+.qi header,.qi .bar,.steps,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.qi header{background:#102d37;color:white;border-radius:16px 16px 0 0;padding:22px 28px}
+.qi header small,.intro small{font-weight:700;letter-spacing:2px;color:#76dbcb}
+.qi h1{color:white;margin:3px 0;font-size:30px;letter-spacing:-1px}
+.qi h2{font-size:21px;overflow-wrap:anywhere;margin:14px 0}
+.qi .notice{margin:0 0 15px;background:#faefcf;color:#654811;padding:10px 26px;border-radius:0 0 12px 12px}
+.qi .mode-toggle,.printonly,.qi .export-group:has(>span:only-child){display:none}
+.qi .backend-panel,.queue,.reviewbox,.intro{border:1px solid #d9e2e6;background:white;padding:16px;border-radius:14px}
+.qi button,.qi select,.qi textarea{font:inherit;border:1px solid #c8d6db;border-radius:8px;background:white;color:#183743;padding:8px 11px;cursor:pointer}
+.qi button:hover,.qi button[aria-pressed=true]{background:#e1f5f0;border-color:#087b70}
+.qi .primary-btn,.qi .sub-tab-active{background:#08685f;color:white;font-weight:600}
+.qi button:disabled{opacity:.55;cursor:wait}
+.qi button:focus-visible{outline:3px solid #47b3d8}
+.qi .intro{padding:42px;margin-top:18px;background:linear-gradient(116deg,#173d47,#165d60);color:white}
+.intro h2{color:white;font-size:28px}.intro p{max-width:620px;color:#ddf3ef;font-size:16px}
+.steps{margin-top:34px;border-top:1px solid #ffffff44;padding-top:20px}
+.metrics,.desk,.crops,.scores{display:grid;gap:12px}
+.metrics{grid-template-columns:repeat(5,1fr);margin:6px 0 14px}
+.metrics button{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.metrics b{font-size:23px}
+.desk{grid-template-columns:225px minmax(0,1fr) 330px;margin-top:12px}
+.desk>*{min-width:0}
+.desk select,.desk textarea,.reviewbox button{width:100%;margin:5px 0 8px}
+.desk .leaflet-container-box{height:100%;min-height:490px;border-radius:14px;background:#dce5e6}
+.rows{overflow:auto;max-height:565px;margin-top:10px}
+.rows button{width:100%;margin-bottom:6px;text-align:left;font-size:13px}
+.rows span{float:right;color:#47616b}
+.qi i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.crops{grid-template-columns:1fr 1fr;text-align:center;text-transform:uppercase;font-size:11px;letter-spacing:1px;margin:10px 0}
+.crops img{width:100%;border-radius:8px;display:block;margin-bottom:4px}
+.scores{grid-template-columns:1.65fr 1fr .8fr;font-size:13px;border-bottom:1px solid #e0ebeb;padding:4px 0;gap:4px}
+.winner{color:#00675a;font-weight:bold}
+.reviewbox textarea{resize:vertical;cursor:text}
+.qi .recent{max-width:100%;margin-top:10px}
+.qi .image-switch{z-index:700}
+@media(max-width:1080px){.desk{grid-template-columns:1fr 310px}.queue{grid-column:1/-1}.rows{max-height:135px}.metrics{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}}
+@media(max-width:720px){.desk{display:block}.desk>*{margin-bottom:10px}.qi{padding:8px}.qi .intro{padding:22px}.qi select{max-width:100%}}
+@media print{.qi .desk,.qi .backend-panel,.qi .recent,.qi .actions{display:none}.printonly{display:block}.qi header,.qi h1,.qi header small{background:white;color:black}.qi{padding:0}.qi table{border-collapse:collapse;width:100%;font-size:10pt}.qi td,.qi th{text-align:left;border:1px solid #aaa;padding:4px;overflow-wrap:anywhere}.qi tr{break-inside:avoid}}

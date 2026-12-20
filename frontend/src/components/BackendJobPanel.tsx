@@ -488,21 +488,21 @@ export default function BackendJobPanel({
                   health.inference_ready ? "status-ok" : "status-err"
                 }`}
               >
-                API Connected &middot; Inference Ready:{" "}
-                <strong>{health.inference_ready ? "Yes" : "No"}</strong>
+                
+                <strong>{health.inference_ready ? "Ready for assessment" : "Unavailable"}</strong>
                 {!health.inference_ready && health.inference_reason
                   ? ` — ${health.inference_reason}`
                   : ""}
               </span>
             ) : (
               <span className="status-pill status-err">
-                API Disconnected: {healthError ?? "Checking..."}
+                {healthError ?? "Connecting to local models…"}
               </span>
             )}
 
             {activeJob && (
               <span className={`status-pill status-job-${activeJob.status}`}>
-                Job <code>{activeJob.job_id}</code>:{" "}
+                Assessment{" "}
                 <strong>{activeJob.status.toUpperCase()}</strong>
                 {typeof activeJob.progress === "number"
                   ? ` (${Math.round(activeJob.progress * 100)}%)`
@@ -511,6 +511,7 @@ export default function BackendJobPanel({
             )}
           </div>
 
+          {isBusy && <div className="busy" role="status"><progress/> {isResultLoading?"Loading building groups":submitting?"Validating imagery":"Analyzing the pair on this computer. Allow several minutes. Keep this page open."}</div>}
           <form className="job-form" onSubmit={handleSubmit}>
             <div className="sub-tabs">
               <button
@@ -520,7 +521,7 @@ export default function BackendJobPanel({
                 }`}
                 onClick={() => setSubmissionTab("prepared")}
               >
-                Prepared Pair
+                Sample images
               </button>
               <button
                 type="button"
@@ -529,7 +530,7 @@ export default function BackendJobPanel({
                 }`}
                 onClick={() => setSubmissionTab("upload")}
               >
-                Upload GeoTIFF Pair
+                Upload GeoTIFFs
               </button>
             </div>
 
@@ -547,13 +548,13 @@ export default function BackendJobPanel({
                   </span>
                 ) : (
                   <select
-                    value={selectedPairId}
+                    aria-label="Sample image pair" value={selectedPairId}
                     onChange={(e) => setSelectedPairId(e.target.value)}
                     disabled={isBusy}
                   >
                     {pairs.map((p) => (
                       <option key={p.pair_id} value={p.pair_id}>
-                        {p.label ?? p.pair_id}
+                        {p.label ?? p.pair_id.replace("haiti-earthquake_0000","Haiti 2010 · Tile ")}
                         {p.width && p.height ? ` (${p.width}×${p.height})` : ""}
                       </option>
                     ))}
@@ -567,7 +568,7 @@ export default function BackendJobPanel({
                   {submitting
                     ? "Submitting..."
                     : isPolling
-                      ? "Running Inference..."
+                      ? "Analyzing images…"
                       : isResultLoading
                         ? "Loading Results..."
                         : "Run Assessment"}
@@ -601,7 +602,7 @@ export default function BackendJobPanel({
                   {submitting
                     ? "Uploading..."
                     : isPolling
-                      ? "Running Inference..."
+                      ? "Analyzing images…"
                       : isResultLoading
                         ? "Loading Results..."
                         : "Upload & Assess"}

@@ -78,6 +78,9 @@ def build_results(job_id, pair, output, directory):
             "crop_urls": crop_urls, "crop_box": crop_box, "model_version": version,
             "image_ids": pair["image_ids"],
         }
+        if "resnet_probabilities" in region:
+            properties.update(resnet_probabilities=region["resnet_probabilities"],
+                              uncertainty=float(1-probabilities.max()))
         features.append({"type": "Feature", "id": identifier, "geometry": geometry, "properties": properties})
         rows.append({
             "building_id": identifier, "job_id": job_id, "pair_id": pair["pair_id"],
